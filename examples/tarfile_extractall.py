@@ -1,12 +1,32 @@
 import sys
 import tarfile
 import tempfile
+import zipfile
 
 
 def unsafe_archive_handler(filename):
     tar = tarfile.open(filename)
     tar.extractall(path=tempfile.mkdtemp())
     tar.close()
+
+
+def unsafe_extract_handler(filename):
+    tar = tarfile.open(filename)
+    for member in tar.getmembers():
+        tar.extract(member, path=tempfile.mkdtemp())
+    tar.close()
+
+
+def filter_data_extract_handler(filename):
+    tar = tarfile.open(filename)
+    for member in tar.getmembers():
+        tar.extract(member, path=tempfile.mkdtemp(), filter="data")
+    tar.close()
+
+
+def unrelated_zip_extract_handler(filename):
+    with zipfile.ZipFile(filename) as zf:
+        zf.extract("member.txt", path=tempfile.mkdtemp())
 
 
 def managed_members_archive_handler(filename):
